@@ -18,7 +18,9 @@ import { DataDeletionScreen } from './src/screens/DataDeletionScreen';
 import { DesktopSyncWebScreen } from './src/screens/DesktopSyncWebScreen';
 import { LegalNoticeScreen } from './src/screens/LegalNoticeScreen';
 import { PrivacyScreen } from './src/screens/PrivacyScreen';
+import { SupportScreen } from './src/screens/SupportScreen';
 import { TermsScreen } from './src/screens/TermsScreen';
+import { WebLandingScreen } from './src/screens/WebLandingScreen';
 import { initializeAds } from './src/services/adService';
 import { AppProvider } from './src/context/AppContext';
 import { AppNavigator } from './src/navigation/AppNavigator';
@@ -68,6 +70,8 @@ export default function App() {
               <DesktopSyncWebScreen />
             ) : webPathname.startsWith('/privacy') ? (
               <PrivacyScreen />
+            ) : webPathname.startsWith('/support') ? (
+              <SupportScreen />
             ) : webPathname.startsWith('/delete-account') ||
               webPathname.startsWith('/data-deletion') ? (
               <DataDeletionScreen />
@@ -76,10 +80,7 @@ export default function App() {
             ) : webPathname.startsWith('/legal') ? (
               <LegalNoticeScreen />
             ) : (
-              <>
-                <IncomingPairLinkHandler />
-                <AppNavigator />
-              </>
+              <WebLandingScreen />
             )
           ) : (
             <>

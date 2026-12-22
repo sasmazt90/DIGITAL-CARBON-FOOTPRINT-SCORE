@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 
 import { challenges } from '../data/challenges';
 import {
@@ -56,6 +57,12 @@ import {
   pushDesktopSyncState,
 } from '../services/desktopSyncService';
 import {
+  DesktopTelemetrySnapshot,
+  clearDesktopPairing,
+  fetchPairedDesktopTelemetryForMobile,
+  upsertDesktopPairing,
+} from '../services/desktopTelemetrySyncService';
+import {
   buildMobilityJournalSummary,
   startMobilityJournalListeners,
 } from '../services/mobilityJournalService';
@@ -97,6 +104,8 @@ interface AppContextValue {
   collectorCapabilities: CollectorCapability[];
   deviceProfile: DeviceProfile;
   socialProfile: LocalSocialProfile;
+  pairedDesktopProfile: { profileId: string; friendCode: string } | null;
+  desktopTelemetrySnapshot: DesktopTelemetrySnapshot | null;
   socialSyncStatus: 'idle' | 'syncing' | 'ready' | 'error';
   desktopSyncStatus: 'idle' | 'syncing' | 'ready' | 'error';
   trackedMetrics: MetricTrackingState;
@@ -129,7 +138,9 @@ interface AppContextValue {
     customizedKeys: Array<keyof DailyMetrics>,
   ) => Promise<void>;
   syncSocialGraph: () => Promise<void>;
+  ensureSocialProfile: () => Promise<LocalSocialProfile>;
   syncDesktopState: () => Promise<void>;
+  unpairDesktop: () => Promise<void>;
   updateSocialProfile: (patch: Partial<LocalSocialProfile>) => Promise<void>;
   setMetricTracked: (metricKey: keyof MetricTrackingState, tracked: boolean) => void;
   setGroupTracked: (
@@ -215,6 +226,11 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [socialSyncStatus, setSocialSyncStatus] = useState<
     'idle' | 'syncing' | 'ready' | 'error'
   >('idle');
+  const [pairedDesktopProfile, setPairedDesktopProfile] = useState<{
+    profileId: string;
+    friendCode: string;
+  } | null>(null);
+  const [desktopTelemetrySnapshot, setDesktopTelemetrySnapshot] = useState<DesktopTelemetrySnapshot | null>(null);
   const [desktopSyncStatus, setDesktopSyncStatus] = useState<
     'idle' | 'syncing' | 'ready' | 'error'
   >('idle');
@@ -268,6 +284,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
             trackedMetrics?: Partial<MetricTrackingState>;
             notificationFeed?: NotificationItem[];
             notificationPreferenceEnabled?: boolean;
+            pairedDesktopProfile?: { profileId: string; friendCode: string } | null;
           };
           setHasCompletedOnboarding(parsed.hasCompletedOnboarding);
           setPermissions(parsed.permissions);
@@ -280,6 +297,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
           setNotificationPreferenceEnabledState(
             parsed.notificationPreferenceEnabled ?? true,
           );
+          setPairedDesktopProfile(parsed.pairedDesktopProfile ?? null);
         }
 
         const todaySeed = createTodayMetricSeed();
@@ -495,6 +513,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     trackedMetrics: MetricTrackingState;
     notificationFeed: NotificationItem[];
     notificationPreferenceEnabled: boolean;
+    pairedDesktopProfile: { profileId: string; friendCode: string } | null;
   }) => {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(nextValue));
   };
@@ -511,12 +530,14 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       trackedMetrics,
       notificationFeed,
       notificationPreferenceEnabled,
+      pairedDesktopProfile,
     });
   }, [
     hasCompletedOnboarding,
     joinedChallenges,
     notificationFeed,
     notificationPreferenceEnabled,
+    pairedDesktopProfile,
     permissions,
     ready,
     trackedMetrics,
@@ -660,6 +681,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       trackedMetrics,
       notificationFeed,
       notificationPreferenceEnabled,
+      pairedDesktopProfile,
     });
 
     await refreshPermissionDiagnostics(true, nextPermissions);
@@ -686,6 +708,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       trackedMetrics,
       notificationFeed,
       notificationPreferenceEnabled,
+      pairedDesktopProfile,
     });
   };
 
@@ -751,6 +774,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     hasCompletedOnboarding: boolean;
     permissions: PermissionState;
     joinedChallenges: string[];
+    trackedMetrics: MetricTrackingState;
   }) =>
     JSON.stringify({
       profileId: payload.profileId ?? null,
@@ -762,6 +786,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       hasCompletedOnboarding: payload.hasCompletedOnboarding,
       permissions: payload.permissions,
       joinedChallenges: payload.joinedChallenges,
+      trackedMetrics: payload.trackedMetrics,
     });
 
   const syncSocialGraph = async () => {
@@ -802,6 +827,19 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  const ensureSocialProfile = async () => {
+    const ensuredProfile = socialProfile.id
+      ? socialProfile
+      : await ensureRemoteProfile(socialProfile);
+
+    if (socialProfile.id !== ensuredProfile.id) {
+      setSocialProfile(ensuredProfile);
+      await saveLocalSocialProfile(ensuredProfile);
+    }
+
+    return ensuredProfile;
+  };
+
   const syncDesktopState = async () => {
     if (desktopSyncInFlightRef.current) {
       return;
@@ -828,6 +866,12 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       const nextHasCompletedOnboarding =
         remoteState.hasCompletedOnboarding ?? hasCompletedOnboarding;
       const nextJoinedChallenges = remoteState.joinedChallenges ?? joinedChallenges;
+      const nextTrackedMetrics = remoteState.trackedMetrics
+        ? {
+            ...createDefaultTrackingState(),
+            ...remoteState.trackedMetrics,
+          }
+        : trackedMetrics;
       let nextHistorySnapshots = historySnapshots;
 
       if (remoteState.deviceProfile) {
@@ -845,6 +889,10 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (remoteState.joinedChallenges) {
         setJoinedChallenges(nextJoinedChallenges);
+      }
+
+      if (remoteState.trackedMetrics) {
+        setTrackedMetrics(nextTrackedMetrics);
       }
 
       if (remoteState.historySnapshots && remoteState.historySnapshots.length > 0) {
@@ -883,6 +931,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         hasCompletedOnboarding: nextHasCompletedOnboarding,
         permissions: nextPermissions,
         joinedChallenges: nextJoinedChallenges,
+        trackedMetrics: nextTrackedMetrics,
       });
 
       if (nextSignature !== lastDesktopSyncSignatureRef.current) {
@@ -893,6 +942,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
           hasCompletedOnboarding: nextHasCompletedOnboarding,
           permissions: nextPermissions,
           joinedChallenges: nextJoinedChallenges,
+          trackedMetrics: nextTrackedMetrics,
         });
         lastDesktopSyncSignatureRef.current = nextSignature;
       }
@@ -929,43 +979,66 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       throw new Error('Desktop sync code is required.');
     }
 
+    setDesktopSyncStatus('syncing');
+
     const remoteProfile = await lookupProfileByCode(normalizedCode);
 
     if (!remoteProfile?.id) {
-      throw new Error('Desktop profile not found.');
+      setDesktopSyncStatus('error');
+      throw new Error(
+        'That desktop code is not ready yet. Re-open co2-score.sasmaz.digital/web on the desktop, wait for the code to fully load, and try again.',
+      );
+    }
+    const mobileProfile = await ensureSocialProfile();
+    if (!mobileProfile.id) {
+      setDesktopSyncStatus('error');
+      throw new Error('Mobile profile is not ready yet.');
     }
 
-    const remoteState = await pullDesktopSyncState(remoteProfile);
-
-    if (remoteState.deviceProfile) {
-      setDeviceProfile(remoteState.deviceProfile);
-      await saveDeviceProfile(remoteState.deviceProfile);
-    }
-
-    if (remoteState.permissions) {
-      setPermissions(remoteState.permissions);
-    }
-
-    if (remoteState.joinedChallenges) {
-      setJoinedChallenges(remoteState.joinedChallenges);
-    }
-
-    if (remoteState.historySnapshots) {
-      setHistorySnapshots(remoteState.historySnapshots);
-      const latestSnapshot = [...remoteState.historySnapshots].sort((left, right) =>
-        right.metrics.date.localeCompare(left.metrics.date),
-      )[0];
-      if (latestSnapshot) {
-        setCurrentTodayMetrics(latestSnapshot.metrics);
+    try {
+      await upsertDesktopPairing({
+        desktopProfileId: remoteProfile.id,
+        mobileProfileId: mobileProfile.id,
+      });
+      setPairedDesktopProfile({
+        profileId: remoteProfile.id,
+        friendCode: remoteProfile.friendCode,
+      });
+      try {
+        const snapshot = await fetchPairedDesktopTelemetryForMobile(mobileProfile.id);
+        setDesktopTelemetrySnapshot(snapshot);
+      } catch {
+        setDesktopTelemetrySnapshot(null);
       }
-      await saveHistorySnapshots(remoteState.historySnapshots);
+      setDesktopSyncStatus('ready');
+    } catch {
+      setDesktopSyncStatus('error');
+      throw new Error('The desktop profile was found, but the pairing request could not be saved.');
+    }
+  };
+
+  const unpairDesktop = async () => {
+    if (!pairedDesktopProfile?.profileId || !socialProfile.id) {
+      setPairedDesktopProfile(null);
+      setDesktopTelemetrySnapshot(null);
+      setDesktopSyncStatus('idle');
+      return;
     }
 
-    if (remoteState.hasCompletedOnboarding !== undefined) {
-      setHasCompletedOnboarding(remoteState.hasCompletedOnboarding);
-    }
+    setDesktopSyncStatus('syncing');
 
-    setDesktopSyncStatus('ready');
+    try {
+      await clearDesktopPairing({
+        desktopProfileId: pairedDesktopProfile.profileId,
+        mobileProfileId: socialProfile.id,
+      });
+      setPairedDesktopProfile(null);
+      setDesktopTelemetrySnapshot(null);
+      setDesktopSyncStatus('idle');
+    } catch {
+      setDesktopSyncStatus('error');
+      throw new Error('Desktop pairing could not be removed.');
+    }
   };
 
   const inviteToChallenge = async (
@@ -1070,6 +1143,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     setPermissionDiagnostics([]);
     setDeviceProfile(defaultDeviceProfile);
     setSocialProfile(createLocalSocialProfileSeed());
+    setPairedDesktopProfile(null);
+    setDesktopTelemetrySnapshot(null);
     setSocialSyncStatus('idle');
     setDesktopSyncStatus('idle');
     setTrackedMetrics(createDefaultTrackingState());
@@ -1084,11 +1159,34 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     lastDesktopSyncSignatureRef.current = null;
   };
 
+  const desktopTelemetryMetricPatch = useMemo<Partial<DailyMetrics>>(() => {
+    if (!desktopTelemetrySnapshot) {
+      return {
+        desktopWebBrowsingTime: 0,
+        desktopVideoStreamingTime: 0,
+        desktopPageLoads: 0,
+        desktopDataTransferMb: 0,
+      };
+    }
+
+    return {
+      desktopWebBrowsingTime: Math.round(desktopTelemetrySnapshot.webBrowsingSeconds / 60),
+      desktopVideoStreamingTime: Math.round(
+        desktopTelemetrySnapshot.weightedVideoSeconds / 60,
+      ),
+      desktopPageLoads: desktopTelemetrySnapshot.pageLoadCount,
+      desktopDataTransferMb: Number(
+        (desktopTelemetrySnapshot.dataTransferBytes / (1024 * 1024)).toFixed(2),
+      ),
+    };
+  }, [desktopTelemetrySnapshot]);
+
   const todayMetrics = useMemo(
     () =>
       applyTrackedMetrics(
         {
           ...currentTodayMetrics,
+          ...desktopTelemetryMetricPatch,
           ...deriveMetricBaselines({
             currentMetrics: currentTodayMetrics,
             historySnapshots,
@@ -1096,8 +1194,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         },
         trackedMetrics,
       ),
-    [currentTodayMetrics, historySnapshots, trackedMetrics],
-  );
+      [currentTodayMetrics, desktopTelemetryMetricPatch, historySnapshots, trackedMetrics],
+    );
 
   const todayBreakdown = useMemo(
     () => evaluateCarbonScore(todayMetrics),
@@ -1269,6 +1367,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       hasCompletedOnboarding,
       permissions,
       joinedChallenges,
+      trackedMetrics,
     });
 
     if (nextSignature === lastDesktopSyncSignatureRef.current) {
@@ -1285,7 +1384,54 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     permissions,
     ready,
     socialSyncStatus,
+    trackedMetrics,
   ]);
+
+  useEffect(() => {
+    if (!ready || Platform.OS !== 'web' || !socialProfile.id) {
+      return;
+    }
+
+    const pathname =
+      typeof window === 'undefined' ? '' : window.location.pathname.toLowerCase();
+
+    if (pathname.startsWith('/web')) {
+      return;
+    }
+
+    void syncDesktopState();
+  }, [ready, socialProfile.id]);
+
+  useEffect(() => {
+    if (!ready || Platform.OS === 'web' || !socialProfile.id || !pairedDesktopProfile) {
+      return;
+    }
+
+    let active = true;
+
+    const refreshDesktopTelemetry = async () => {
+      try {
+        const snapshot = await fetchPairedDesktopTelemetryForMobile(socialProfile.id!);
+        if (active) {
+          setDesktopTelemetrySnapshot(snapshot);
+        }
+      } catch {
+        if (active) {
+          setDesktopTelemetrySnapshot(null);
+        }
+      }
+    };
+
+    void refreshDesktopTelemetry();
+    const intervalId = setInterval(() => {
+      void refreshDesktopTelemetry();
+    }, 60_000);
+
+    return () => {
+      active = false;
+      clearInterval(intervalId);
+    };
+  }, [pairedDesktopProfile, ready, socialProfile.id]);
 
   const value = useMemo<AppContextValue>(
     () => ({
@@ -1300,6 +1446,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       collectorCapabilities,
       deviceProfile,
       socialProfile,
+      pairedDesktopProfile,
+      desktopTelemetrySnapshot,
       socialSyncStatus,
       desktopSyncStatus,
       trackedMetrics,
@@ -1334,7 +1482,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       updateTodayMetricPatch,
       updateDeviceProfile,
       syncSocialGraph,
+      ensureSocialProfile,
       syncDesktopState,
+      unpairDesktop,
       updateSocialProfile,
       setMetricTracked,
       setGroupTracked,
@@ -1358,6 +1508,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       collectorCapabilities,
       deviceProfile,
       socialProfile,
+      pairedDesktopProfile,
+      desktopTelemetrySnapshot,
       socialSyncStatus,
       desktopSyncStatus,
       trackedMetrics,
@@ -1381,7 +1533,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       weeklyAverageScore,
       acceptInvite,
       cancelInvite,
+      ensureSocialProfile,
       pairDesktopByCode,
+      unpairDesktop,
       setNotificationPreferenceEnabled,
     ],
   );

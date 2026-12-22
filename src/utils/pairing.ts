@@ -1,4 +1,4 @@
-const canonicalSyncOrigin = 'https://www.co2-score.online';
+const canonicalSyncOrigin = 'https://co2-score.sasmaz.digital';
 
 export const normalizePairingCode = (value: string) => value.trim().toUpperCase();
 

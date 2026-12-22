@@ -29,6 +29,10 @@ export const metricCatalog: MetricDefinition[] = [
 
   defineMetric({ key: 'mobileDataUsage', label: 'Mobile Data Usage', group: 'Network & Cloud', subcategory: 'Data Transfer', unit: 'mb', ruleIds: ['mobile_data_usage_high', 'mobile_data_usage_positive'] }),
   defineMetric({ key: 'videoStreamingTime', label: 'High-Data Streaming', group: 'Network & Cloud', subcategory: 'Streaming', unit: 'minutes', ruleIds: ['high_data_streaming_high', 'high_data_streaming_positive'] }),
+  defineMetric({ key: 'desktopWebBrowsingTime', label: 'Desktop Browsing Time', group: 'Network & Cloud', subcategory: 'Desktop Browsing', unit: 'minutes', ruleIds: ['desktop_browsing_high', 'desktop_browsing_positive'] }),
+  defineMetric({ key: 'desktopVideoStreamingTime', label: 'Desktop Video Streaming', group: 'Network & Cloud', subcategory: 'Desktop Browsing', unit: 'minutes', ruleIds: ['desktop_video_streaming_high', 'desktop_video_streaming_positive'] }),
+  defineMetric({ key: 'desktopPageLoads', label: 'Desktop Page Loads', group: 'Network & Cloud', subcategory: 'Desktop Browsing', unit: 'count', ruleIds: ['desktop_page_loads_high'] }),
+  defineMetric({ key: 'desktopDataTransferMb', label: 'Desktop Data Transfer', group: 'Network & Cloud', subcategory: 'Desktop Browsing', unit: 'mb', ruleIds: ['desktop_data_transfer_high', 'desktop_data_transfer_positive'] }),
   defineMetric({ key: 'largeMobileTransfers', label: 'Large Mobile Transfers', group: 'Network & Cloud', subcategory: 'Data Transfer', unit: 'mb', ruleIds: ['large_mobile_transfers_high'] }),
   defineMetric({ key: 'cloudSyncSessions', label: 'Cloud Sync Bursts', group: 'Network & Cloud', subcategory: 'Sync & Backup', unit: 'count', ruleIds: ['cloud_sync_bursts_high', 'cloud_sync_bursts_positive'] }),
   defineMetric({ key: 'autoplayVideosCount', label: 'Auto-play', group: 'Network & Cloud', subcategory: 'Streaming', unit: 'count', ruleIds: ['autoplay_high'] }),

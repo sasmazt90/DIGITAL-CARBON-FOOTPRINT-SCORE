@@ -2,6 +2,7 @@ import { DeviceProfile } from './deviceProfileService';
 import { HistorySnapshot, PermissionState } from '../engine/types';
 import { LocalSocialProfile } from './socialProfileService';
 import { supabase } from './supabaseClient';
+import { MetricTrackingState } from '../utils/metrics';
 
 type RemoteDeviceProfileRow = {
   profile_id: string;
@@ -15,6 +16,7 @@ type RemoteAppPreferenceRow = {
   has_completed_onboarding: boolean;
   permissions: PermissionState;
   joined_challenges: string[];
+  tracked_metrics: MetricTrackingState | null;
   synced_at: string;
 };
 
@@ -32,6 +34,7 @@ export interface DesktopSyncPayload {
   hasCompletedOnboarding: boolean;
   permissions: PermissionState;
   joinedChallenges: string[];
+  trackedMetrics: MetricTrackingState;
 }
 
 export interface DesktopSyncPullResult {
@@ -40,6 +43,7 @@ export interface DesktopSyncPullResult {
   hasCompletedOnboarding?: boolean;
   permissions?: PermissionState;
   joinedChallenges?: string[];
+  trackedMetrics?: MetricTrackingState;
 }
 
 const sanitizeJsonPatch = (patch: DeviceProfile['patch']) =>
@@ -54,6 +58,7 @@ export const pushDesktopSyncState = async ({
   hasCompletedOnboarding,
   permissions,
   joinedChallenges,
+  trackedMetrics,
 }: DesktopSyncPayload) => {
   if (!profile.id) {
     throw new Error('Profile id missing');
@@ -82,6 +87,7 @@ export const pushDesktopSyncState = async ({
           has_completed_onboarding: hasCompletedOnboarding,
           permissions,
           joined_challenges: joinedChallenges,
+          tracked_metrics: trackedMetrics,
         },
         { onConflict: 'profile_id' },
       ),
@@ -121,7 +127,7 @@ export const pullDesktopSyncState = async (
     supabase
       .from('app_preferences')
       .select(
-        'profile_id, has_completed_onboarding, permissions, joined_challenges, synced_at',
+        'profile_id, has_completed_onboarding, permissions, joined_challenges, tracked_metrics, synced_at',
       )
       .eq('profile_id', profile.id)
       .maybeSingle<RemoteAppPreferenceRow>(),
@@ -157,6 +163,9 @@ export const pullDesktopSyncState = async (
       preferencesResult.data?.has_completed_onboarding ?? undefined,
     permissions: preferencesResult.data?.permissions ?? undefined,
     joinedChallenges: preferencesResult.data?.joined_challenges ?? undefined,
+    trackedMetrics:
+      (preferencesResult.data?.tracked_metrics as MetricTrackingState | null | undefined) ??
+      undefined,
     historySnapshots: ((historyResult.data ?? []) as RemoteHistoryRow[]).map((row) => ({
       metrics: row.metrics,
       savedAt: row.saved_at,

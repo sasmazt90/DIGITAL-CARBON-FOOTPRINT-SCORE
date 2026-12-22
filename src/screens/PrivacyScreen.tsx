@@ -27,7 +27,7 @@ export const PrivacyScreen = () => (
         Digital Carbon Footprint Score stores local activity estimates on-device by default and only syncs to cloud services when you explicitly connect social or desktop features.
       </Text>
       <Text style={styles.body}>
-        We do not sell personal data. Account and data deletion requests are available at https://www.co2-score.online/delete-account.
+        We do not sell personal data. Account and data deletion requests are available at https://co2-score.sasmaz.digital/delete-account.
       </Text>
       <Text style={styles.body}>
         You can also contact tolgar@sasmaz.digital for data access, privacy, or deletion support.

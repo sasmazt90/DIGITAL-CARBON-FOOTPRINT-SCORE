@@ -10,6 +10,6 @@
 
 ## Desktop sync release
 
-- Desktop web sync is now aligned to `https://www.co2-score.online/web`.
+- Desktop web sync is now aligned to `https://co2-score.sasmaz.digital/web`.
 - Verify manual code and QR pairing on a real iPhone and Android device.
 - Confirm deep link handling for `carbonscore://pair?code=...`.

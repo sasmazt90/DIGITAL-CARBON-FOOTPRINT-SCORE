@@ -2,6 +2,14 @@
 
 Calm x EcoFusion mobile app for iOS and Android, built with Expo + React Native.
 
+## Production web app
+
+The public site is https://co2-score.sasmaz.digital. Use /web or /sync for desktop pairing. Support, privacy, terms, legal notice and deletion instructions are served on the same origin. The privacy screen links to the full privacy policy.
+
+Run `npm ci`, `npm run typecheck`, `npm run vercel-build` and `node scripts/check-web.cjs` to validate the app and the exported web bundle. Run `npm run build:extension` separately to stage the unpacked browser extension. Store submissions are separate releases.
+
+For local Android submission, supply the Play service account file as `google-play-service-account.json` in the project root. Keep that file out of Git and build uploads.
+
 ## What is inside
 
 - Shared mobile codebase for iOS and Android

@@ -1,6 +1,8 @@
 .git
 .expo
 .vercel
+android
+ios
 dist
 web-build
 node_modules
@@ -10,3 +12,5 @@ store-listing
 test-results
 *.log
 *.tmp
+extension
+google-play-service-account.json

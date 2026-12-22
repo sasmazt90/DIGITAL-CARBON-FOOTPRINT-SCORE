@@ -10,7 +10,7 @@ export const LegalNoticeScreen = () => (
   <Screen>
     <SurfaceCard>
       <Text style={styles.title}>Legal notice</Text>
-      <Text style={styles.body}>İbrahim Tolgar Şaşmaz</Text>
+      <Text style={styles.body}>Ibrahim Tolgar Sasmaz</Text>
       <Text style={styles.body}>SASMAZ DIGITAL SOLUTIONS</Text>
       <Text style={styles.body}>81543 Munich, Germany</Text>
       <Text style={styles.body}>tolgar@sasmaz.digital</Text>

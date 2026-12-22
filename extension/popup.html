@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Digital Carbon Footprint Score</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="card">
+        <p class="eyebrow">Desktop extension</p>
+        <h1>Digital Carbon Footprint Score</h1>
+        <p class="copy">
+          Open <strong>co2-score.sasmaz.digital/web</strong> once. The extension reads the desktop code
+          from that page automatically. Scan that QR code or enter that same code only in the
+          mobile app.
+        </p>
+        <div class="actions">
+          <button id="open-pairing-page" class="primary">Open pairing page</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <label class="label" for="desktop-code">Desktop code</label>
+        <input id="desktop-code" class="input" placeholder="Open /web to prepare a code" readonly />
+        <div class="actions">
+          <button id="clear-code" class="secondary">Disconnect this browser</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="status-row">
+          <span class="label">Pairing status</span>
+          <span id="pairing-status" class="pill">Idle</span>
+        </div>
+        <div class="status-row">
+          <span class="label">Last sync</span>
+          <span id="last-sync" class="value">Not yet</span>
+        </div>
+        <div class="status-row">
+          <span class="label">Page loads</span>
+          <span id="page-loads" class="value">0</span>
+        </div>
+        <div class="status-row">
+          <span class="label">Browsing time</span>
+          <span id="browsing-time" class="value">0 min</span>
+        </div>
+        <div class="status-row">
+          <span class="label">Video streaming</span>
+          <span id="video-time" class="value">0 min</span>
+        </div>
+        <div class="status-row">
+          <span class="label">Data transfer</span>
+          <span id="data-transfer" class="value">0 MB</span>
+        </div>
+      </section>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

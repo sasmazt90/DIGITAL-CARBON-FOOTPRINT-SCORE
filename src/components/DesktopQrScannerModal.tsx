@@ -53,13 +53,12 @@ export const DesktopQrScannerModal = ({
 
     setHasScanned(true);
     setSubmitting(true);
+    onClose();
 
     try {
       await onScanned(code);
-      onClose();
     } finally {
       setSubmitting(false);
-      setHasScanned(false);
     }
   };
 
@@ -89,7 +88,7 @@ export const DesktopQrScannerModal = ({
               />
               <View pointerEvents="none" style={styles.scanFrame} />
               <Text style={styles.helper}>
-                Point the camera at the QR code shown on `co2-score.online/sync`.
+                Point the camera at the QR code shown on `co2-score.sasmaz.digital/web`.
               </Text>
             </View>
           ) : (

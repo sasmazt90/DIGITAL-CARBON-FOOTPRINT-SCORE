@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Digital Carbon Footprint Score",
+  "version": "0.1.0",
+  "description": "Collect desktop browser telemetry for Digital Carbon Footprint Score and sync it to the paired mobile app.",
+  "homepage_url": "https://co2-score.sasmaz.digital/",
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "tabs",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "https://co2-score.sasmaz.digital/*",
+    "https://*.supabase.co/*",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Digital Carbon Footprint Score",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png",
+      "48": "icon-48.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://co2-score.sasmaz.digital/*",
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

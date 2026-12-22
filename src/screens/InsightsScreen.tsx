@@ -44,7 +44,7 @@ const formatMetricValue = (value: string | boolean | number, unit: string) => {
 };
 
 export const InsightsScreen = () => {
-  const { todayBreakdown, todayMetrics, trackedMetrics } = useAppContext();
+  const { desktopTelemetrySnapshot, todayBreakdown, todayMetrics, trackedMetrics } = useAppContext();
   const [expandedGroup, setExpandedGroup] = React.useState<string | null>(metricSections[0]?.group ?? null);
   const [expandedSubsections, setExpandedSubsections] = React.useState<Record<string, boolean>>({});
 
@@ -87,6 +87,45 @@ export const InsightsScreen = () => {
         <Text style={styles.totalValue}>{formatKgCo2(totalKgCo2)}</Text>
         <Text style={styles.totalCopy}>{todayBreakdown.primaryInsight}</Text>
       </SurfaceCard>
+
+      {desktopTelemetrySnapshot ? (
+        <SurfaceCard>
+          <SectionTitle
+            title="Desktop Metrics"
+            subtitle="Tracked through the paired desktop connection and included in today’s Network & Cloud scoring"
+          />
+          <View style={styles.desktopMetricList}>
+            <View style={styles.desktopMetricRow}>
+              <Text style={styles.metricLabel}>Web browsing time</Text>
+              <Text style={styles.metricImpact}>{Math.round(desktopTelemetrySnapshot.webBrowsingSeconds / 60)} min</Text>
+            </View>
+            <View style={styles.desktopMetricRow}>
+              <Text style={styles.metricLabel}>Video streaming</Text>
+              <Text style={styles.metricImpact}>{Math.round(desktopTelemetrySnapshot.weightedVideoSeconds / 60)} min</Text>
+            </View>
+            <View style={styles.desktopMetricRow}>
+              <Text style={styles.metricLabel}>Page loads</Text>
+              <Text style={styles.metricImpact}>{desktopTelemetrySnapshot.pageLoadCount}</Text>
+            </View>
+            <View style={styles.desktopMetricRow}>
+              <Text style={styles.metricLabel}>Data transfer</Text>
+              <Text style={styles.metricImpact}>{(desktopTelemetrySnapshot.dataTransferBytes / (1024 * 1024)).toFixed(2)} MB</Text>
+            </View>
+            {Object.entries(desktopTelemetrySnapshot.websiteCategoryTime)
+              .sort((left, right) => right[1] - left[1])
+              .map(([category, seconds]) => (
+                <View key={category} style={styles.desktopMetricRow}>
+                  <Text style={styles.metricNote}>Category: {category}</Text>
+                  <Text style={styles.metricImpact}>{Math.round(seconds / 60)} min</Text>
+                </View>
+              ))}
+            <Text style={styles.metricNote}>
+              Desktop telemetry is also reflected below through the standard metric groups,
+              rule impacts, and reference tooltips.
+            </Text>
+          </View>
+        </SurfaceCard>
+      ) : null}
 
       {sections.map((section) => {
         const expanded = expandedGroup === section.group;
@@ -203,6 +242,17 @@ const styles = StyleSheet.create({
     fontFamily: typography.body,
     fontSize: 14,
     lineHeight: 20,
+  },
+  desktopMetricList: {
+    gap: spacing.sm,
+  },
+  desktopMetricRow: {
+    alignItems: 'center',
+    borderBottomColor: 'rgba(160,167,162,0.12)',
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingBottom: spacing.xs,
   },
   groupHeader: {
     alignItems: 'center',

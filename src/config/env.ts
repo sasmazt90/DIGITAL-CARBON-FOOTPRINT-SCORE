@@ -8,15 +8,17 @@ const configuredSupabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const configuredSupabasePublishableKey =
   process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-const supabaseUrl =
-  configuredSupabaseUrl ?? (isDevRuntime ? FALLBACK_SUPABASE_URL : undefined);
+const supabaseUrl = configuredSupabaseUrl ?? FALLBACK_SUPABASE_URL;
 const supabasePublishableKey =
-  configuredSupabasePublishableKey ??
-  (isDevRuntime ? FALLBACK_SUPABASE_PUBLISHABLE_KEY : undefined);
+  configuredSupabasePublishableKey ?? FALLBACK_SUPABASE_PUBLISHABLE_KEY;
 
-if (!supabaseUrl || !supabasePublishableKey) {
-  throw new Error(
-    'Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Production builds require explicit environment configuration.',
+if (
+  !isDevRuntime &&
+  (!configuredSupabaseUrl || !configuredSupabasePublishableKey) &&
+  typeof console !== 'undefined'
+) {
+  console.warn(
+    'Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Falling back to embedded public Supabase configuration.',
   );
 }
 
@@ -30,4 +32,3 @@ export const env = {
     process.env.EXPO_PUBLIC_RELEASE_CHANNEL ??
     'development',
 };
-

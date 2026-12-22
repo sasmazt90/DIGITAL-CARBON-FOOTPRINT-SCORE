@@ -2,13 +2,6 @@
   "framework": null,
   "buildCommand": "npm run vercel-build",
   "outputDirectory": "dist",
-  "redirects": [
-    {
-      "source": "/privacy",
-      "destination": "https://www.sasmaz.digital/co2-score-privacy.html",
-      "permanent": false
-    }
-  ],
   "rewrites": [
     {
       "source": "/web",
@@ -16,6 +9,14 @@
     },
     {
       "source": "/sync",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/support",
       "destination": "/index.html"
     },
     {

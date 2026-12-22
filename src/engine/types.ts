@@ -24,6 +24,10 @@ export interface DailyMetrics {
   liveWallpaperEnabled: boolean;
   mobileDataUsage: number;
   videoStreamingTime: number;
+  desktopWebBrowsingTime: number;
+  desktopVideoStreamingTime: number;
+  desktopPageLoads: number;
+  desktopDataTransferMb: number;
   largeMobileTransfers: number;
   cloudSyncSessions: number;
   autoplayVideosCount: number;

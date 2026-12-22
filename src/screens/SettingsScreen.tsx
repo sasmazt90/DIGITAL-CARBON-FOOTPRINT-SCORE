@@ -21,13 +21,14 @@ export const SettingsScreen = () => {
     desktopSyncStatus,
     notificationPreferenceEnabled,
     notificationsEnabled,
+    pairedDesktopProfile,
     pairDesktopByCode,
     resetLocalData,
     setNotificationPreferenceEnabled,
     socialProfile,
     socialSyncStatus,
-    syncDesktopState,
     syncSocialGraph,
+    unpairDesktop,
     updateSocialProfile,
   } = useAppContext();
   const [displayName, setDisplayName] = React.useState(socialProfile.displayName);
@@ -42,19 +43,38 @@ export const SettingsScreen = () => {
 
   React.useEffect(() => subscribeToAdsState(setAdsState), []);
 
+  const handleDesktopPair = async (code: string) => {
+    const normalizedCode = code.trim().toUpperCase();
+
+    if (!normalizedCode) {
+      Alert.alert('Desktop code required', 'Enter the desktop code shown on co2-score.sasmaz.digital/web.');
+      return;
+    }
+
+    try {
+      await pairDesktopByCode(normalizedCode);
+      setDesktopCode('');
+      Alert.alert(
+        'Desktop paired',
+        'This phone is now connected to that desktop browser. Desktop sync starts automatically after pairing.',
+      );
+    } catch (error) {
+      Alert.alert(
+        'Pairing failed',
+        error instanceof Error
+          ? error.message
+          : 'The desktop profile could not be paired.',
+      );
+    }
+  };
+
   return (
     <Screen>
       <DesktopQrScannerModal
         visible={scannerVisible}
         onClose={() => setScannerVisible(false)}
         onScanned={async (code) => {
-          try {
-            await pairDesktopByCode(code);
-            setDesktopCode('');
-            Alert.alert('Desktop paired', 'The QR code was scanned and this phone is now paired.');
-          } catch {
-            Alert.alert('Pairing failed', 'The QR code was valid, but the desktop profile could not be paired.');
-          }
+          await handleDesktopPair(code);
         }}
       />
 
@@ -168,36 +188,73 @@ export const SettingsScreen = () => {
       </SurfaceCard>
 
       <SurfaceCard>
-        <SectionTitle title="Desktop sync" subtitle="Enter the desktop code to pair this phone with your desktop app" />
+        <SectionTitle
+          title="Desktop sync"
+          subtitle="Pair this phone with your desktop browser from the Sync Devices page"
+        />
         <Text style={styles.meta}>Current status: {desktopSyncStatus}</Text>
         <Text style={styles.body}>
-          Open `co2-score.online/web` on your desktop, then either type the code below or scan the QR.
+          Open `co2-score.sasmaz.digital/web` on your desktop. The browser extension reads that same code
+          automatically from the page, so you only need to scan the QR code or enter the code here
+          in the mobile app.
         </Text>
-        <TextInput
-          autoCapitalize="characters"
-          onChangeText={setDesktopCode}
-          placeholder="Desktop pairing code"
-          placeholderTextColor={colors.warmGray}
-          style={styles.input}
-          value={desktopCode}
-        />
-        <View style={styles.actionRow}>
-          <Pressable
-            onPress={() => {
-              void pairDesktopByCode(desktopCode);
-              setDesktopCode('');
-            }}
-            style={styles.primaryButton}
-          >
-            <Text style={styles.primaryButtonText}>Pair desktop</Text>
-          </Pressable>
-          <Pressable onPress={() => setScannerVisible(true)} style={styles.secondaryButton}>
-            <Text style={styles.secondaryButtonText}>Scan QR</Text>
-          </Pressable>
-          <Pressable onPress={() => void syncDesktopState()} style={styles.secondaryButton}>
-            <Text style={styles.secondaryButtonText}>Sync now</Text>
-          </Pressable>
-        </View>
+        {pairedDesktopProfile ? (
+          <View style={styles.readOnlyField}>
+            <Text style={styles.readOnlyLabel}>Paired desktop code</Text>
+            <Text style={styles.readOnlyValue}>{pairedDesktopProfile.friendCode}</Text>
+          </View>
+        ) : (
+          <>
+            <TextInput
+              autoCapitalize="characters"
+              onChangeText={setDesktopCode}
+              placeholder="Desktop pairing code"
+              placeholderTextColor={colors.warmGray}
+              style={styles.input}
+              value={desktopCode}
+            />
+            <View style={styles.actionRow}>
+              <Pressable
+                onPress={() => {
+                  void handleDesktopPair(desktopCode);
+                }}
+                style={styles.primaryButton}
+              >
+                <Text style={styles.primaryButtonText}>Pair desktop</Text>
+              </Pressable>
+              <Pressable onPress={() => setScannerVisible(true)} style={styles.secondaryButton}>
+                <Text style={styles.secondaryButtonText}>Scan QR</Text>
+              </Pressable>
+            </View>
+          </>
+        )}
+        {pairedDesktopProfile ? (
+          <View style={styles.actionRow}>
+            <Pressable
+              onPress={() =>
+                void unpairDesktop()
+                  .then(() => {
+                    setDesktopCode('');
+                    Alert.alert(
+                      'Desktop disconnected',
+                      'This phone is no longer linked to that desktop browser.',
+                    );
+                  })
+                  .catch((error) => {
+                    Alert.alert(
+                      'Disconnect failed',
+                      error instanceof Error
+                        ? error.message
+                        : 'The desktop connection could not be removed.',
+                    );
+                  })
+              }
+              style={styles.secondaryButton}
+            >
+              <Text style={styles.secondaryButtonText}>Disconnect desktop</Text>
+            </Pressable>
+          </View>
+        ) : null}
       </SurfaceCard>
 
       <SurfaceCard>
