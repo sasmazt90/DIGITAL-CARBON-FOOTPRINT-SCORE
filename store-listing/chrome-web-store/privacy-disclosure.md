@@ -10,7 +10,7 @@ Digital Carbon Footprint Score stores browser telemetry locally in the extension
 - estimated network transfer volume from browser performance entries
 - weighted video playback time
 - current page URL and domain, used to infer a high-level activity category
-- the desktop code entered by the user for pairing
+- the desktop code read from the pairing page
 
 ## Why the data is used
 
@@ -39,4 +39,4 @@ Digital Carbon Footprint Score stores browser telemetry locally in the extension
 - contact: tolgar@sasmaz.digital
 
 ## Important publishing note
-Chrome Web Store may require a public privacy policy URL rather than plain text only. If the dashboard asks for a URL, publish this text on `co2-score.sasmaz.digital` first and paste that public page URL into the store form.
+Use the existing public privacy policy at https://www.sasmaz.digital/co2-score-privacy.html.

@@ -59,7 +59,12 @@ const map = {
   ],
   "/web": ["DesktopSyncWebScreen", "Connect this desktop"],
   "/sync": ["DesktopSyncWebScreen", "Scan the QR code"],
-  "/support": ["SupportScreen", "What to include", "Helpful links", "Never send pairing codes"],
+  "/support": [
+    "SupportScreen",
+    "What to include",
+    "Helpful links",
+    "Never send pairing codes",
+  ],
   "/privacy": [
     "PrivacyScreen",
     "We do not sell personal data",
@@ -240,8 +245,11 @@ test("Browser extension manifest, assets and worker syntax", () => {
   const m = json("extension/manifest.json");
   assert.equal(m.manifest_version, 3);
   assert.equal(new URL(m.homepage_url).origin, origin);
-  assert(m.host_permissions.includes(origin + "/*"));
-  assert(m.content_scripts.some((s) => s.matches.includes(origin + "/*")));
+  assert.deepEqual(m.host_permissions, [
+    "https://jbgzyvgiespdwllohgfl.supabase.co/*",
+  ]);
+  assert.deepEqual(m.permissions, ["storage", "alarms", "webNavigation"]);
+  assert(m.content_scripts.some((s) => s.matches.includes("https://*/*")));
   for (const asset of [
     ...Object.values(m.icons),
     m.background.service_worker,

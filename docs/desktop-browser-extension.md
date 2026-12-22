@@ -21,7 +21,7 @@ This extension keeps collecting desktop browser telemetry for Digital Carbon Foo
 
 1. Open `https://co2-score.sasmaz.digital/web`
 2. Install and enable the extension
-3. The extension reads the desktop code from the sync page or you can paste the same code into the extension popup
+3. The extension reads the desktop code from the sync page. Check that both codes match before pairing
 4. In the mobile app, pair by scanning the QR code or entering the code manually
 5. Once the app creates the pairing, the extension keeps syncing desktop telemetry in the background
 

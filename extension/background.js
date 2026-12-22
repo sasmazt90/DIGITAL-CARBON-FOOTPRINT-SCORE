@@ -127,7 +127,7 @@ const deriveCategoryFromUrl = (url) => {
       return 'gaming';
     }
 
-    if (host === 'co2-score.sasmaz.digital' && pathname.startsWith('/web')) {
+    if (parsed.origin === 'https://co2-score.sasmaz.digital' && /^\/(?:web|sync)\/?$/.test(pathname)) {
       return 'pairing';
     }
 
@@ -329,7 +329,31 @@ chrome.webNavigation.onCompleted.addListener((details) => {
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const run = async () => {
     if (message?.type === 'SET_DESKTOP_CODE') {
-      await connectDesktopCode(message.desktopCode);
+      let senderUrl;
+      try {
+        senderUrl = new URL(_sender?.url ?? '');
+      } catch {
+        sendResponse({ ok: false });
+        return;
+      }
+      if (senderUrl.origin !== 'https://co2-score.sasmaz.digital'
+          || !/^\/(?:web|sync)\/?$/.test(senderUrl.pathname) || _sender.frameId !== 0) {
+        sendResponse({ ok: false });
+        return;
+      }
+      const state = await getState();
+      const incomingCode = (message.desktopCode ?? '').trim().toUpperCase();
+      // A new browser origin can mint a different code. Keep the existing pairing;
+      // an intentional switch still requires Reset in the extension.
+      if (state.desktopCode && state.desktopCode !== incomingCode) {
+        sendResponse({ ok: true, retainedCurrentPairing: true });
+        return;
+      }
+      if (state.desktopCode === incomingCode && state.desktopProfileId) {
+        sendResponse({ ok: true });
+        return;
+      }
+      await connectDesktopCode(incomingCode);
       sendResponse({ ok: true });
       return;
     }

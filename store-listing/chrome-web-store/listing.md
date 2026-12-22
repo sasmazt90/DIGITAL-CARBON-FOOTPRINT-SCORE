@@ -13,7 +13,7 @@ Use it to connect your desktop browser activity to your existing profile so the 
 
 What the extension does:
 
-- connects your browser to the Digital Carbon Footprint Score app with a one-time desktop code
+- connects your browser to the Digital Carbon Footprint Score app with a desktop code
 - keeps collecting desktop browser telemetry after the pairing page is closed
 - tracks browsing duration, page loads, estimated transfer size, and weighted video streaming time
 - syncs daily desktop telemetry to your paired profile so it can be reflected in your cross-device sustainability insights
@@ -21,8 +21,8 @@ What the extension does:
 How it works:
 
 1. Open `https://co2-score.sasmaz.digital/web`
-2. Get or paste your desktop code
-3. Pair the desktop session with the mobile app
+2. Check that the code in the extension matches the code on the pairing page.
+3. Scan the QR code or enter the code in the mobile app under Settings → Desktop sync.
 4. Let the extension keep syncing telemetry in the background while Chrome is running
 
 Important notes:

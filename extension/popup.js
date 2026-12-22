@@ -34,6 +34,7 @@ const refresh = () => {
     const state = response.state;
     desktopCodeInput.value = state.desktopCode ?? '';
     statusEl.textContent = formatStatus(state.pairingStatus);
+    document.getElementById('pairing-help').hidden = !state.desktopCode;
     lastSyncEl.textContent = state.lastSyncAt
       ? new Date(state.lastSyncAt).toLocaleString()
       : 'Not yet';

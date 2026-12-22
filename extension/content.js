@@ -1,4 +1,7 @@
-const SYNC_HOST = 'co2-score.sasmaz.digital';
+const SYNC_ORIGINS = new Set([
+  'https://co2-score.sasmaz.digital',
+]);
+const isSyncPath = (path) => /^\/(?:web|sync)\/?$/.test(path);
 const SYNC_DATA_ATTR = 'dcfsDesktopSyncCode';
 const seenPerformanceEntries = new Set();
 
@@ -55,7 +58,7 @@ const sendMessage = (message) => {
 };
 
 const publishDesktopCodeFromPage = () => {
-  if (window.location.hostname !== SYNC_HOST) {
+  if (!SYNC_ORIGINS.has(window.location.origin) || !isSyncPath(window.location.pathname)) {
     return;
   }
 

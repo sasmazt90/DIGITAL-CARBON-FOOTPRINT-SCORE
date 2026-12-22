@@ -1,7 +1,7 @@
 # Chrome Web Store Upload Checklist
 
 ## Package to upload
-- `dist/digital-carbon-footprint-score-extension-v0.1.0.zip`
+- `dist/CO2-Score-Chrome-0.1.4.zip`
 
 ## Files now included in the extension package
 - `manifest.json`
@@ -46,8 +46,8 @@
 
 ## Review-sensitive permissions in this extension
 - `webNavigation`
-- `tabs`
+- `storage` and `alarms`
 - all `http` and `https` page matches in `content_scripts`
-- broad host permissions
+- the specific Supabase project origin for paired sync
 
 Be ready to explain in the dashboard that these permissions are used only to measure browsing telemetry, detect page loads, estimate transfer volume, and sync paired desktop activity into the user's Digital Carbon Footprint Score profile.

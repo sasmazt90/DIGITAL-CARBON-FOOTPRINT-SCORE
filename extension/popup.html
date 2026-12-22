@@ -12,9 +12,7 @@
         <p class="eyebrow">Desktop extension</p>
         <h1>Digital Carbon Footprint Score</h1>
         <p class="copy">
-          Open <strong>co2-score.sasmaz.digital/web</strong> once. The extension reads the desktop code
-          from that page automatically. Scan that QR code or enter that same code only in the
-          mobile app.
+          Open <strong>co2-score.sasmaz.digital/web</strong>. Check that the code below matches the page before scanning the QR code in the mobile app.
         </p>
         <div class="actions">
           <button id="open-pairing-page" class="primary">Open pairing page</button>
@@ -24,6 +22,7 @@
       <section class="card">
         <label class="label" for="desktop-code">Desktop code</label>
         <input id="desktop-code" class="input" placeholder="Open /web to prepare a code" readonly />
+        <p class="copy" id="pairing-help" hidden>Different codes? To switch, disconnect this browser and reload the pairing page. Keep your existing connection if you do not want to switch.</p>
         <div class="actions">
           <button id="clear-code" class="secondary">Disconnect this browser</button>
         </div>

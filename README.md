@@ -2,6 +2,10 @@
 
 Calm x EcoFusion mobile app for iOS and Android, built with Expo + React Native.
 
+## Store pairing check
+
+Run `node scripts/check-store-pairing.cjs` to exercise the mobile code reader, pairing write and Chrome worker in memory. The test makes no external requests.
+
 ## Production web app
 
 The public site is https://co2-score.sasmaz.digital. Use /web or /sync for desktop pairing. Support, privacy, terms, legal notice and deletion instructions are served on the same origin. The privacy screen links to the full privacy policy. Vercel’s project-level /support rewrite serves https://www.sasmaz.digital/co2-score-support.html with a no-referrer policy. Keep the local support screen consistent with those instructions.
