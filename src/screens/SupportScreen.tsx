@@ -23,15 +23,15 @@ export const SupportScreen = () => (
         is available at <Text style={styles.emphasis}>tolgar@sasmaz.digital</Text>.
       </Text>
       <Text style={styles.body}>
-        Include your desktop code or friend code when relevant so we can help faster with browser
-        extension pairing and synced telemetry issues.
+        Never send pairing codes, QR codes, passwords, account credentials, or browsing history.
+        Remove personal details from any error messages you share.
       </Text>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>What to include</Text>
         <Text style={styles.body}>- your device type and browser version</Text>
         <Text style={styles.body}>- whether you used QR pairing or manual code entry</Text>
-        <Text style={styles.body}>- your desktop code or friend code if the issue is pairing-related</Text>
+        <Text style={styles.body}>- your app or extension version and a brief description of the issue</Text>
       </View>
 
       <View style={styles.section}>

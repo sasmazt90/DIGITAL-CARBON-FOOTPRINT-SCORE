@@ -59,7 +59,7 @@ const map = {
   ],
   "/web": ["DesktopSyncWebScreen", "Connect this desktop"],
   "/sync": ["DesktopSyncWebScreen", "Scan the QR code"],
-  "/support": ["SupportScreen", "What to include", "Helpful links"],
+  "/support": ["SupportScreen", "What to include", "Helpful links", "Never send pairing codes"],
   "/privacy": [
     "PrivacyScreen",
     "We do not sell personal data",
